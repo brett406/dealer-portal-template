@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isCatalogOnly } from "@/lib/site-mode";
 import Link from "next/link";
 import NextImage from "next/image";
 import { prisma } from "@/lib/prisma";
@@ -118,7 +119,7 @@ export default async function CategoryProductsPage({
       <h1>{category.name}</h1>
       <p style={{ color: "var(--color-text-muted)" }}>
         {totalCount} {totalCount === 1 ? "product" : "products"}
-        {!settings.showPricesToPublic && " — Log in for pricing and ordering."}
+        {!settings.showPricesToPublic && !isCatalogOnly() && " — Log in for pricing and ordering."}
       </p>
 
       <div className="public-catalog-grid">

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getDealerSettings } from "@/lib/settings";
 import { getSiteSettings } from "@/lib/cms";
 import { getTheme } from "@/lib/theme";
+import { isCatalogOnly } from "@/lib/site-mode";
 import { formatPrice } from "@/lib/pricing";
 import { Button } from "@/components/ui/Button";
 import { ImageLightbox } from "@/components/marketing/ImageLightbox";
@@ -75,6 +76,7 @@ export default async function PublicProductDetailPage({
   if (!product || product.category.slug !== categorySlug) notFound();
 
   const siteSettings = await getSiteSettings();
+  const catalogOnly = isCatalogOnly();
   const brand = siteSettings?.siteTitle ?? getTheme().brand.name;
   const productUrl = `${SITE_URL}/products/${product.category.slug}/${product.slug}`;
   const primaryImage = product.images[0]?.url;
@@ -193,8 +195,26 @@ export default async function PublicProductDetailPage({
             </div>
           )}
 
+          {/* Catalog-only sites (lib/site-mode.ts): options as chips, no SKUs, no ordering */}
+          {catalogOnly && product.variants.length > 1 && (
+            <div style={{ marginBottom: "24px" }}>
+              <div style={{ fontWeight: 600, fontSize: "14px", marginBottom: "8px" }}>Available options</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {product.variants.map((v) => (
+                  <span
+                    key={v.id}
+                    style={{ border: "1px solid var(--color-border)", borderRadius: "999px", padding: "4px 12px", fontSize: "13px" }}
+                  >
+                    {v.name}
+                    {settings.showPricesToPublic && ` — ${formatPrice(Number(v.baseRetailPrice), "CAD")}`}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Variants & Pricing */}
-          {product.variants.length > 0 && (
+          {!catalogOnly && product.variants.length > 0 && (
             <div style={{ marginBottom: "24px" }}>
               {product.variants.map((v) => (
                 <div key={v.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid var(--color-border)" }}>
@@ -213,13 +233,28 @@ export default async function PublicProductDetailPage({
             </div>
           )}
 
-          <Button href="/auth/login" size="lg" style={{ width: "100%" }}>
-            Login to Order
-          </Button>
+          {catalogOnly ? (
+            <>
+              <Button href={`/contact?product=${encodeURIComponent(product.slug)}`} size="lg" style={{ width: "100%" }}>
+                Ask about this product
+              </Button>
+              <p style={{ textAlign: "center", marginTop: "12px", fontSize: "13px", color: "var(--color-text-muted)" }}>
+                {siteSettings?.contactPhone
+                  ? <>Call <a href={`tel:${siteSettings.contactPhone.replace(/[^0-9+]/g, "")}`}>{siteSettings.contactPhone}</a> or send us a message for pricing and availability.</>
+                  : "Send us a message for pricing and availability."}
+              </p>
+            </>
+          ) : (
+            <>
+              <Button href="/auth/login" size="lg" style={{ width: "100%" }}>
+                Login to Order
+              </Button>
 
-          <p style={{ textAlign: "center", marginTop: "12px", fontSize: "13px", color: "var(--color-text-muted)" }}>
-            Sign in or create an account to place orders.
-          </p>
+              <p style={{ textAlign: "center", marginTop: "12px", fontSize: "13px", color: "var(--color-text-muted)" }}>
+                Sign in or create an account to place orders.
+              </p>
+            </>
+          )}
         </div>
       </div>
     </div>

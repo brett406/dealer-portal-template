@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { isCatalogOnly } from "@/lib/site-mode";
 
 // Generated at request time, not build time: the sitemap queries the database
 // (products/categories/blog), and DATABASE_URL is not available during the
@@ -13,8 +14,9 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.AUTH_URL || "ht
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  // Static marketing pages
-  const staticPages: MetadataRoute.Sitemap = [
+  // Static marketing pages (catalog-only sites have no dealer pages)
+  const dealerOnly = new Set(["/become-a-dealer", "/find-a-dealer"]);
+  const allStaticPages: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
       lastModified: now,
@@ -52,6 +54,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
   ];
+  const staticPages = isCatalogOnly()
+    ? allStaticPages.filter((p) => !dealerOnly.has(p.url.slice(BASE_URL.length)))
+    : allStaticPages;
 
   // Only advertise /blog once it has something on it. Listing an empty
   // "No posts yet" page as weekly-updated content is thin content on a new

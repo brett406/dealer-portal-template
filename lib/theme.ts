@@ -31,6 +31,10 @@ export interface ThemeConfig {
     borderRadius: string;
     navStyle: string;
   };
+  /** Optional. See lib/site-mode.ts. Omitted = full dealer portal. */
+  site?: {
+    mode?: "portal" | "catalog";
+  };
 }
 
 let cachedTheme: ThemeConfig | null = null;

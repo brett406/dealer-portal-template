@@ -8,6 +8,10 @@ type Props = {
   contactPhone?: string | null;
   contactEmail?: string | null;
   contactAddress?: string | null;
+  /** Catalog-only sites (lib/site-mode.ts) show no dealer or login links. */
+  catalogOnly?: boolean;
+  /** Show the Blog link — the layout passes false while no post is published. */
+  showBlog?: boolean;
 };
 
 export function SiteFooter({
@@ -16,6 +20,8 @@ export function SiteFooter({
   contactPhone,
   contactEmail,
   contactAddress,
+  catalogOnly = false,
+  showBlog = true,
 }: Props) {
   const year = new Date().getFullYear();
   const hasContact = contactPhone || contactEmail || contactAddress;
@@ -45,11 +51,11 @@ export function SiteFooter({
           <nav className="site-footer-links">
             <Link href="/products">Products</Link>
             <Link href="/about">About</Link>
-            <Link href="/become-a-dealer">Become a Dealer</Link>
-            <Link href="/find-a-dealer">Find a Dealer</Link>
+            {!catalogOnly && <Link href="/become-a-dealer">Become a Dealer</Link>}
+            {!catalogOnly && <Link href="/find-a-dealer">Find a Dealer</Link>}
             <Link href="/contact">Contact</Link>
-            <Link href="/blog">Blog</Link>
-            <Link href="/auth/login">Login</Link>
+            {showBlog && <Link href="/blog">Blog</Link>}
+            {!catalogOnly && <Link href="/auth/login">Login</Link>}
           </nav>
         </div>
       </div>

@@ -16,7 +16,7 @@ function SubmitButton() {
   );
 }
 
-export function ContactForm() {
+export function ContactForm({ defaultMessage = "" }: { defaultMessage?: string }) {
   const [state, formAction] = useActionState<ContactFormState, FormData>(submitContactForm, {});
 
   if (state.success) {
@@ -42,7 +42,7 @@ export function ContactForm() {
         <input name="company" placeholder="Company name" />
       </div>
       <div>
-        <textarea name="message" placeholder="Your message *" required />
+        <textarea name="message" placeholder="Your message *" required defaultValue={defaultMessage} />
         {state.errors?.message && <p className="form-error-message">{state.errors.message}</p>}
       </div>
       {state.error && <p className="form-error-message">{state.error}</p>}

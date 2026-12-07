@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isCatalogOnly } from "@/lib/site-mode";
 import { Metadata } from "next";
 import { getPageContent, getSiteSettings } from "@/lib/cms";
 import { getTheme } from "@/lib/theme";
@@ -18,6 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BecomeADealerPage() {
+  // Catalog-only sites have no dealer program (lib/site-mode.ts).
+  if (isCatalogOnly()) notFound();
   const page = await getPageContent("become-a-dealer");
   const p = (page?.payload ?? {}) as Record<string, string>;
 
