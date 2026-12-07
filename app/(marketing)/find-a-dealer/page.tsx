@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isCatalogOnly } from "@/lib/site-mode";
 import { Metadata } from "next";
 import { getActiveLocatorDealers, getLocatorFilterOptions } from "@/lib/locator-dealers";
 import { getSiteSettings } from "@/lib/cms";
@@ -19,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FindADealerPage() {
+  // Catalog-only sites have no dealer program (lib/site-mode.ts).
+  if (isCatalogOnly()) notFound();
   const [dealers, filterOptions, settings] = await Promise.all([
     getActiveLocatorDealers(),
     getLocatorFilterOptions(),

@@ -14,7 +14,16 @@ const rightLinks = [
   { href: "/become-a-dealer", label: "Dealers" },
 ];
 
-export function SiteHeader({ brandName, logo }: { brandName: string; logo: string }) {
+export function SiteHeader({
+  brandName,
+  logo,
+  catalogOnly = false,
+}: {
+  brandName: string;
+  logo: string;
+  /** Catalog-only sites (lib/site-mode.ts) show no dealer or login links. */
+  catalogOnly?: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -53,14 +62,17 @@ export function SiteHeader({ brandName, logo }: { brandName: string; logo: strin
                 </Link>
               ))}
             </div>
-            {rightLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="site-header-link" onClick={() => setMenuOpen(false)}>
-                {link.label}
+            {!catalogOnly &&
+              rightLinks.map((link) => (
+                <Link key={link.href} href={link.href} className="site-header-link" onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                </Link>
+              ))}
+            {!catalogOnly && (
+              <Link href="/auth/login" className="site-header-link site-header-login" onClick={() => setMenuOpen(false)}>
+                Login
               </Link>
-            ))}
-            <Link href="/auth/login" className="site-header-link site-header-login" onClick={() => setMenuOpen(false)}>
-              Login
-            </Link>
+            )}
             <Link href="/contact" className="site-header-cta" onClick={() => setMenuOpen(false)}>
               Contact
             </Link>

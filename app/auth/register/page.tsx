@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isCatalogOnly } from "@/lib/site-mode";
 import Link from "next/link";
 import { getDealerSettings } from "@/lib/settings";
 import { getTheme } from "@/lib/theme";
@@ -8,6 +10,8 @@ import "./register.css";
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
+  // Catalog-only sites have no dealer program (lib/site-mode.ts).
+  if (isCatalogOnly()) notFound();
   const [dealerSettings, siteSettings] = await Promise.all([
     getDealerSettings(),
     getSiteSettings(),

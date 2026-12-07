@@ -22,3 +22,10 @@ layout:
   maxWidth: "1200px"
   borderRadius: "8px"
   navStyle: "standard"
+# Site mode — see lib/site-mode.ts.
+#   portal  (default) full dealer portal: dealer links, login, ordering.
+#   catalog public product catalog only, for a customer with no dealers:
+#           hides Dealers / Find a Dealer / Login and the dealer pages;
+#           product pages say "Ask about this product" instead of "Login to Order".
+# site:
+#   mode: catalog
